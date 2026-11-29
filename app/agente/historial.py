@@ -16,6 +16,8 @@ class HistorialEnMemoria:
         self.max_mensajes = max_mensajes
         # deque con maxlen descarta solo los mensajes más viejos cuando se llena.
         self._conversaciones: dict[str, deque] = defaultdict(lambda: deque(maxlen=self.max_mensajes))
+        # Conversaciones derivadas a recepción: usuario_id -> motivo.
+        self._derivadas: dict[str, str] = {}
 
     def obtener(self, usuario_id: str) -> list[dict]:
         """Devuelve una copia de los mensajes guardados de un usuario."""
@@ -30,5 +32,13 @@ class HistorialEnMemoria:
         self._conversaciones[usuario_id].append({"rol": rol, "texto": texto})
 
     def reiniciar(self, usuario_id: str) -> None:
-        """Borra toda la conversación de un usuario."""
+        """Borra toda la conversación de un usuario (y su marca de derivación)."""
         self._conversaciones.pop(usuario_id, None)
+        self._derivadas.pop(usuario_id, None)
+
+    def marcar_derivada(self, usuario_id: str, motivo: str) -> None:
+        """Marca que la conversación pasó a manos de recepción."""
+        self._derivadas[usuario_id] = motivo
+
+    def esta_derivada(self, usuario_id: str) -> bool:
+        return usuario_id in self._derivadas

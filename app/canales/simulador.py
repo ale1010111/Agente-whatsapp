@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from app.agenda import crear_agenda
 from app.agente.ciclo import Agente
 from app.agente.historial import HistorialEnMemoria
 from app.agente.prompts import saludo_inicial
@@ -38,7 +39,8 @@ def obtener_agente() -> Agente:
     config = obtener_config()
     clinica = cargar_clinica(config.clinica_por_defecto)
     historial = HistorialEnMemoria(max_mensajes=config.max_mensajes_historial)
-    return Agente(crear_proveedor(config), clinica, historial)
+    agenda = crear_agenda(config, clinica.get("zona_horaria", "America/La_Paz"))
+    return Agente(crear_proveedor(config), clinica, historial, agenda)
 
 
 # Modelos de datos: FastAPI valida automáticamente lo que llega del navegador.

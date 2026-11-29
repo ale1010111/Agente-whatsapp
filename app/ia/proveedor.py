@@ -18,6 +18,7 @@ Formato neutro de los mensajes (una lista de diccionarios):
 
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from abc import ABC, abstractmethod
@@ -223,7 +224,7 @@ class ProveedorClaude(ProveedorIA):
                 bloque = {
                     "type": "tool_result",
                     "tool_use_id": m["id"],
-                    "content": str(m["resultado"]),
+                    "content": json.dumps(m["resultado"], ensure_ascii=False, default=str),
                 }
                 # Claude pide todos los resultados de una misma vuelta en UN mensaje.
                 if salida and salida[-1]["role"] == "user" and isinstance(salida[-1]["content"], list):

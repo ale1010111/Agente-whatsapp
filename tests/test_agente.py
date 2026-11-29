@@ -23,7 +23,11 @@ def test_la_clinica_demo_esta_configurada(clinica):
 # ---------- Prompt ----------
 
 def test_el_prompt_incluye_los_datos_de_la_clinica(clinica):
-    prompt = construir_prompt_sistema(clinica)
+    from conftest import AHORA
+
+    prompt = construir_prompt_sistema(clinica, AHORA)
+    assert "lunes 30 de noviembre de 2026, 07:00" in prompt
+    assert "martes 1 de diciembre de 2026 = 2026-12-01" in prompt
     assert clinica["nombre"] in prompt
     assert "Limpieza dental" in prompt
     assert "200 Bs" in prompt
@@ -82,10 +86,10 @@ def test_el_agente_recuerda_la_conversacion(agente, proveedor_falso):
     ]
 
 
-def test_si_la_ia_falla_el_agente_responde_amablemente_y_no_guarda(clinica):
-    from app.agente.ciclo import MENSAJE_ERROR, Agente
+def test_si_la_ia_falla_el_agente_responde_amablemente_y_no_guarda(crear_agente):
+    from app.agente.ciclo import MENSAJE_ERROR
 
-    agente = Agente(ProveedorFalso(fallar=True), clinica, HistorialEnMemoria())
+    agente = crear_agente(ProveedorFalso(fallar=True))
     assert agente.responder("ana", "hola") == MENSAJE_ERROR
     assert agente.historial.obtener("ana") == []
 

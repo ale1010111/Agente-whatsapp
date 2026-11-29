@@ -12,6 +12,11 @@ pyyaml>=6.0
 google-genai>=3.0      # Gemini
 anthropic>=2.0         # Claude
 
+# Agenda: Google Calendar (cuenta de servicio) y zonas horarias en Windows
+google-api-python-client>=2.100
+google-auth>=2.30
+tzdata>=2024.1
+
 # Pruebas
 pytest>=8.0
 httpx>=0.27  # lo usa el cliente de pruebas de FastAPI

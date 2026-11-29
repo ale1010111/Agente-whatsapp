@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from app.agenda import ErrorAgenda
 from app.canales import simulador
 from app.ia.proveedor import ErrorProveedorIA
 
@@ -31,8 +32,9 @@ app.include_router(simulador.router)
 
 
 @app.exception_handler(ErrorProveedorIA)
-def error_de_ia(request: Request, error: ErrorProveedorIA):
-    """Si la IA no está bien configurada (por ejemplo, falta la clave), lo explicamos."""
+@app.exception_handler(ErrorAgenda)
+def error_de_configuracion(request: Request, error: Exception):
+    """Si la IA o la agenda no están bien configuradas (por ejemplo, falta una clave), lo explicamos."""
     return JSONResponse(status_code=503, content={"error": str(error)})
 
 

@@ -39,6 +39,11 @@ class Config:
         # Clínica que atiende el simulador (nombre del archivo YAML sin extensión).
         self.clinica_por_defecto = os.getenv("CLINICA_POR_DEFECTO", "sonrisa-demo")
 
+        # Agenda: "memoria" (sin Google) o "google" (Google Calendar).
+        self.agenda_tipo = os.getenv("AGENDA_TIPO", "memoria").strip().lower()
+        self.google_calendar_id = os.getenv("GOOGLE_CALENDAR_ID", "")
+        self.google_credenciales = os.getenv("GOOGLE_CREDENCIALES", "credenciales-google.json")
+
         # Cuántos mensajes recordamos por usuario (usuario + asistente).
         self.max_mensajes_historial = int(os.getenv("MAX_MENSAJES_HISTORIAL", "20"))
 

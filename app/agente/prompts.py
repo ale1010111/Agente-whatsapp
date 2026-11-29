@@ -6,6 +6,10 @@ conversación: quién es, cómo debe hablar y qué información puede usar.
 Lo armamos con los datos del YAML de la clínica, así cada clínica tiene su propio prompt.
 """
 
+from datetime import datetime, timedelta
+
+from app.agenda.disponibilidad import fecha_en_texto, zona_de
+
 NOMBRES_DIAS = {
     "lunes": "Lunes",
     "martes": "Martes",
@@ -72,8 +76,30 @@ def saludo_inicial(clinica: dict) -> str:
     return f"¡Hola! 👋 Soy el asistente virtual de {clinica['nombre']}. {pregunta}"
 
 
-def construir_prompt_sistema(clinica: dict) -> str:
-    """Devuelve el prompt de sistema completo para una clínica."""
+def _texto_fecha_actual(ahora: datetime) -> str:
+    """
+    Fecha y hora actual, más los próximos 7 días con su fecha.
+
+    Los modelos no saben qué día es hoy. Sin esto, "el martes" o "mañana" serían adivinanzas.
+    """
+    proximos = "\n".join(
+        f"- {fecha_en_texto((ahora + timedelta(days=i)).date())} = {(ahora + timedelta(days=i)).date().isoformat()}"
+        for i in range(1, 8)
+    )
+    return (
+        f"FECHA Y HORA ACTUAL (hora de Bolivia): {fecha_en_texto(ahora.date())}, {ahora.strftime('%H:%M')} "
+        f"(hoy = {ahora.date().isoformat()}).\n"
+        f"Próximos días:\n{proximos}"
+    )
+
+
+def construir_prompt_sistema(clinica: dict, ahora: datetime | None = None) -> str:
+    """
+    Devuelve el prompt de sistema completo para una clínica.
+
+    `ahora` es la fecha y hora actual en la zona de la clínica; si no se pasa, se calcula.
+    """
+    ahora = ahora or datetime.now(zona_de(clinica))
     return f"""Eres el asistente virtual de WhatsApp de "{clinica['nombre']}", una clínica dental en {clinica.get('ciudad', '')}.
 Atiendes a pacientes y personas interesadas en la clínica.
 
@@ -83,6 +109,7 @@ CÓMO HABLAS
 - Puedes usar algún emoji con moderación 🙂.
 - Sin títulos ni tablas. Si das una lista, que sea corta.
 - Si la persona saluda, saluda y pregunta en qué la puedes ayudar.
+- No supongas el género del paciente (evita "señor/señora" y "don/doña"); usa su nombre si lo sabes.
 
 REGLAS IMPORTANTES
 1. Responde SOLO con la información de la clínica que aparece abajo. No inventes nada.
@@ -93,9 +120,22 @@ REGLAS IMPORTANTES
    o pasarla con recepción.
 4. Si no sabes algo o no está en la información, dilo con honestidad y ofrece pasar la
    conversación con recepción.
-5. Si la persona pide hablar con una persona, ofrécele pasar con recepción.
-6. Por ahora todavía no puedes agendar citas tú mismo: si quieren una cita, pregunta qué
-   servicio y qué día prefieren, y explica que recepción la confirmará.
+5. Si la persona pide hablar con una persona, o no puedes resolver lo que necesita, usa la
+   herramienta derivar_a_recepcion y avísale que recepción le escribirá.
+
+CITAS (usa las herramientas, nunca inventes horarios ni confirmes sin la herramienta)
+- Para agendar: averigua el servicio y el día preferido. Consulta ver_disponibilidad y ofrece
+  2 o 3 horarios libres (no la lista completa). Pide nombre y apellido si no los tienes.
+- ANTES de agendar, resume servicio, día (con fecha), hora y nombre, y pregunta si confirma.
+  Solo cuando responda que sí, llama a agendar_cita con confirmado_por_paciente=true.
+- Di que la cita quedó agendada SOLO si agendar_cita respondió agendada=true.
+- Para cambiar o cancelar: usa buscar_citas_del_paciente y pregunta explícitamente
+  "¿Confirma que desea cancelar/cambiar su cita del <día> a las <hora>?". Solo cuando responda
+  que sí, usa reprogramar_o_cancelar con confirmado_por_paciente=true.
+- Si una herramienta devuelve "error", explícalo con tus palabras y ofrece una alternativa.
+- Escribe las horas como "09:30" y las fechas como "martes 2 de diciembre".
+
+{_texto_fecha_actual(ahora)}
 
 INFORMACIÓN DE LA CLÍNICA
 {_formatear_datos_clinica(clinica)}
