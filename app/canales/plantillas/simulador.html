@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{NOMBRE_CLINICA}} · Asistente virtual</title>
+<style>
+  /* ---------- Colores y medidas base ---------- */
+  :root {
+    --verde: #0f8f6f;          /* color de marca (cabecera, botones) */
+    --verde-oscuro: #0b6e56;
+    --fondo-pagina: #eef2f0;
+    --fondo-chat: #efeae2;
+    --burbuja-yo: #d9fdd3;      /* mensajes del paciente */
+    --burbuja-bot: #ffffff;     /* mensajes del asistente */
+    --texto: #111b21;
+    --texto-suave: #667781;
+    --sombra: 0 1px 0.5px rgba(11, 20, 26, .13);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--texto);
+    background: var(--fondo-pagina);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 56px;
+    padding: 24px;
+  }
+
+  /* ---------- Texto de presentación (solo en pantallas grandes) ---------- */
+  .presentacion { max-width: 380px; }
+  .presentacion .etiqueta {
+    display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--verde-oscuro);
+    background: #d7efe7; padding: 5px 10px; border-radius: 999px;
+  }
+  .presentacion h1 { font-size: 34px; line-height: 1.15; margin: 16px 0 12px; letter-spacing: -.02em; }
+  .presentacion p { color: #3b4a54; line-height: 1.55; margin: 0 0 18px; }
+  .presentacion ul { list-style: none; padding: 0; margin: 0; color: #3b4a54; }
+  .presentacion li { padding: 6px 0 6px 28px; position: relative; }
+  .presentacion li::before {
+    content: "✓"; position: absolute; left: 0; top: 6px; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--verde); color: #fff; font-size: 12px;
+    display: grid; place-items: center;
+  }
+
+  /* ---------- Marco del teléfono ---------- */
+  .telefono {
+    width: 390px; height: min(800px, calc(100vh - 48px));
+    background: #111; border-radius: 44px; padding: 12px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.08);
+    flex-shrink: 0;
+  }
+  .pantalla {
+    height: 100%; border-radius: 34px; overflow: hidden;
+    display: flex; flex-direction: column; background: var(--fondo-chat);
+  }
+
+  /* ---------- Cabecera del chat ---------- */
+  .cabecera {
+    background: var(--verde); color: #fff;
+    padding: 14px 12px 12px 16px; display: flex; align-items: center; gap: 12px;
+  }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%; background: #fff;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .avatar svg { width: 26px; height: 26px; }
+  .cabecera .datos { flex: 1; min-width: 0; }
+  .cabecera .nombre { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cabecera .estado { font-size: 13px; opacity: .85; }
+  .boton-icono {
+    background: transparent; border: 0; color: #fff; cursor: pointer;
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  }
+  .boton-icono:hover { background: rgba(255,255,255,.15); }
+  .boton-icono svg { width: 22px; height: 22px; }
+
+  /* ---------- Zona de mensajes ---------- */
+  .mensajes {
+    flex: 1; overflow-y: auto; padding: 12px 14px 8px;
+    display: flex; flex-direction: column; gap: 4px;
+    /* patrón sutil de fondo */
+    background-color: var(--fondo-chat);
+    background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .aviso {
+    align-self: center; text-align: center; font-size: 12.5px; color: #54656f;
+    background: #fff7d6; border-radius: 8px; padding: 6px 12px; margin: 4px 12px 10px;
+    box-shadow: var(--sombra); max-width: 92%;
+  }
+  .fecha {
+    align-self: center; font-size: 12px; color: #54656f; background: #fff;
+    padding: 4px 10px; border-radius: 8px; margin: 2px 0 8px; box-shadow: var(--sombra);
+  }
+  .burbuja {
+    max-width: 82%; padding: 6px 8px 8px 10px; border-radius: 8px; box-shadow: var(--sombra);
+    font-size: 14.5px; line-height: 1.4; position: relative; word-wrap: break-word;
+    white-space: pre-wrap; animation: aparecer .18s ease-out;
+  }
+  .burbuja.bot { align-self: flex-start; background: var(--burbuja-bot); border-top-left-radius: 0; }
+  .burbuja.yo  { align-self: flex-end;   background: var(--burbuja-yo);  border-top-right-radius: 0; }
+  .burbuja.error { background: #fde8e8; }
+  .burbuja .hora {
+    float: right; font-size: 11px; color: var(--texto-suave);
+    margin: 6px 0 -4px 10px; display: inline-flex; align-items: center; gap: 3px;
+  }
+  .burbuja .hora svg { width: 16px; height: 11px; color: #53bdeb; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Indicador "escribiendo..." */
+  .escribiendo { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .escribiendo span {
+    width: 7px; height: 7px; border-radius: 50%; background: #8696a0;
+    animation: rebote 1.2s infinite ease-in-out;
+  }
+  .escribiendo span:nth-child(2) { animation-delay: .15s; }
+  .escribiendo span:nth-child(3) { animation-delay: .3s; }
+  @keyframes rebote { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  /* Sugerencias rápidas */
+  .sugerencias { display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px 2px; scrollbar-width: none; }
+  .sugerencias::-webkit-scrollbar { display: none; }
+  .sugerencias button {
+    flex-shrink: 0; border: 1px solid #c9d6d1; background: #fff; color: var(--verde-oscuro);
+    font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .sugerencias button:hover { background: #e7f5f0; }
+
+  /* ---------- Barra para escribir ---------- */
+  .barra { display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px 12px; }
+  .barra textarea {
+    flex: 1; resize: none; border: 0; outline: none; font: inherit; font-size: 15px;
+    padding: 11px 16px; border-radius: 22px; background: #fff; max-height: 120px;
+    box-shadow: var(--sombra); line-height: 1.35;
+  }
+  .enviar {
+    width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; flex-shrink: 0;
+    background: var(--verde); color: #fff; display: grid; place-items: center;
+    transition: background .15s, transform .1s;
+  }
+  .enviar:hover { background: var(--verde-oscuro); }
+  .enviar:active { transform: scale(.94); }
+  .enviar:disabled { background: #9fb8b0; cursor: default; }
+  .enviar svg { width: 22px; height: 22px; margin-left: 2px; }
+
+  /* ---------- Celulares: el chat ocupa toda la pantalla ---------- */
+  @media (max-width: 900px) { .presentacion { display: none; } }
+  @media (max-width: 480px) {
+    body { padding: 0; }
+    .telefono { width: 100%; height: 100dvh; border-radius: 0; padding: 0; box-shadow: none; }
+    .pantalla { border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+  <section class="presentacion">
+    <span class="etiqueta">Demo en vivo</span>
+    <h1>Asistente de WhatsApp para clínicas dentales</h1>
+    <p>Responde a tus pacientes al instante, las 24 horas, con la información real de tu clínica.
+       Prueba escribirle como si fueras un paciente de <strong>{{NOMBRE_CLINICA}}</strong>.</p>
+    <ul>
+      <li>Precios, horarios y ubicación al momento</li>
+      <li>Respuestas breves y cálidas, como en WhatsApp</li>
+      <li>Nunca inventa precios ni da diagnósticos</li>
+      <li>Pasa la conversación a recepción cuando hace falta</li>
+    </ul>
+  </section>
+
+  <div class="telefono">
+    <div class="pantalla">
+
+      <header class="cabecera">
+        <div class="avatar" aria-hidden="true">
+          <!-- Ícono de diente -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0f8f6f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7.5 3.5c-2.4 0-4 1.9-4 4.6 0 2.2.9 3.6 1.5 5.3.7 2 .9 6.6 2.8 6.6 1.6 0 1.6-4.4 4.2-4.4s2.6 4.4 4.2 4.4c1.9 0 2.1-4.6 2.8-6.6.6-1.7 1.5-3.1 1.5-5.3 0-2.7-1.6-4.6-4-4.6-1.8 0-2.7 1-4.5 1s-2.7-1-4.5-1z"/>
+          </svg>
+        </div>
+        <div class="datos">
+          <div class="nombre">{{NOMBRE_CLINICA}}</div>
+          <div class="estado" id="estado">en línea</div>
+        </div>
+        <button class="boton-icono" id="reiniciar" title="Reiniciar conversación" aria-label="Reiniciar conversación">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+          </svg>
+        </button>
+      </header>
+
+      <main class="mensajes" id="mensajes" aria-live="polite"></main>
+
+      <div class="sugerencias" id="sugerencias">
+        <button>¿Cuánto cuesta una limpieza?</button>
+        <button>¿Qué horario tienen?</button>
+        <button>¿Dónde están ubicados?</button>
+        <button>¿Atienden a niños?</button>
+        <button>Quiero una cita</button>
+      </div>
+
+      <form class="barra" id="formulario" autocomplete="off">
+        <textarea id="entrada" rows="1" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
+        <button class="enviar" id="enviar" type="submit" aria-label="Enviar">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+<script>
+  // ---------- Elementos de la página ----------
+  const mensajes = document.getElementById("mensajes");
+  const formulario = document.getElementById("formulario");
+  const entrada = document.getElementById("entrada");
+  const botonEnviar = document.getElementById("enviar");
+  const estado = document.getElementById("estado");
+  const sugerencias = document.getElementById("sugerencias");
+
+  // Cada navegador recibe un identificador propio, guardado en localStorage,
+  // para que el servidor sepa de quién es cada conversación.
+  function obtenerUsuarioId() {
+    let id = localStorage.getItem("simulador_usuario_id");
+    if (!id) {
+      id = "web-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random());
+      localStorage.setItem("simulador_usuario_id", id);
+    }
+    return id;
+  }
+  const usuarioId = obtenerUsuarioId();
+
+  const CHECKS = '<svg viewBox="0 0 16 11" fill="currentColor"><path d="M11.1.6 4.7 7 2 4.3.9 5.4l3.8 3.8L12.2 1.7zM15.1.6 8.7 7l-.8-.8-1.1 1.1 1.9 1.9L16.2 1.7z"/></svg>';
+
+  function horaActual() {
+    return new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // Convierte el texto en HTML seguro, respetando *negritas* y _cursivas_ como en WhatsApp.
+  function formatear(texto) {
+    const seguro = texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return seguro
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<strong>$1</strong>")
+      .replace(/(^|\s)_(.+?)_(?=\s|$)/g, "$1<em>$2</em>");
+  }
+
+  function agregarBurbuja(texto, quien, extraClase = "") {
+    const div = document.createElement("div");
+    div.className = `burbuja ${quien} ${extraClase}`.trim();
+    const hora = `<span class="hora">${horaActual()}${quien === "yo" ? CHECKS : ""}</span>`;
+    div.innerHTML = formatear(texto) + hora;
+    mensajes.appendChild(div);
+    mensajes.scrollTop = mensajes.scrollHeight;
+    return div;
+  }
+
+  function mostrarEscribiendo() {
+    const div = document.createElement("div");
+    div.className = "burbuja bot";
+    div.id = "escribiendo";
+    div.innerHTML = '<span class="escribiendo"><span></span><span></span><span></span></span>';
+    mensajes.appendChild(div);
+    mensajes.scrollTop = mensajes.scrollHeight;
+    estado.textContent = "escribiendo…";
+  }
+
+  function ocultarEscribiendo() {
+    document.getElementById("escribiendo")?.remove();
+    estado.textContent = "en línea";
+  }
+
+  function pantallaInicial() {
+    mensajes.innerHTML = "";
+    const aviso = document.createElement("div");
+    aviso.className = "aviso";
+    aviso.textContent = "🔒 Demo con datos ficticios. Las respuestas las genera un asistente con IA.";
+    mensajes.appendChild(aviso);
+    const fecha = document.createElement("div");
+    fecha.className = "fecha";
+    fecha.textContent = "HOY";
+    mensajes.appendChild(fecha);
+    agregarBurbuja("¡Hola! 👋 Soy el asistente virtual de {{NOMBRE_CLINICA}}. ¿En qué te puedo ayudar?", "bot");
+    sugerencias.style.display = "flex";
+  }
+
+  // ---------- Enviar un mensaje al servidor ----------
+  let ocupado = false;
+
+  async function enviar(texto) {
+    texto = texto.trim();
+    if (!texto || ocupado) return;
+    ocupado = true;
+    botonEnviar.disabled = true;
+    sugerencias.style.display = "none";
+
+    agregarBurbuja(texto, "yo");
+    entrada.value = "";
+    ajustarAltura();
+    mostrarEscribiendo();
+
+    try {
+      const r = await fetch("/simulador/api/mensaje", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuario_id: usuarioId, texto }),
+      });
+      const datos = await r.json();
+      ocultarEscribiendo();
+      if (r.ok) {
+        agregarBurbuja(datos.respuesta, "bot");
+      } else {
+        agregarBurbuja(datos.error || "No pude responder. Intenta de nuevo.", "bot", "error");
+      }
+    } catch (e) {
+      ocultarEscribiendo();
+      agregarBurbuja("No hay conexión con el servidor. ¿Está encendido?", "bot", "error");
+    } finally {
+      ocupado = false;
+      botonEnviar.disabled = false;
+      entrada.focus();
+    }
+  }
+
+  // ---------- Eventos ----------
+  formulario.addEventListener("submit", (e) => { e.preventDefault(); enviar(entrada.value); });
+
+  // Enter envía; Shift+Enter hace un salto de línea.
+  entrada.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(entrada.value); }
+  });
+
+  // La caja de texto crece con el contenido.
+  function ajustarAltura() {
+    entrada.style.height = "auto";
+    entrada.style.height = Math.min(entrada.scrollHeight, 120) + "px";
+  }
+  entrada.addEventListener("input", ajustarAltura);
+
+  sugerencias.addEventListener("click", (e) => {
+    if (e.target.tagName === "BUTTON") enviar(e.target.textContent);
+  });
+
+  // Borra la conversación en el servidor (la pantalla y la memoria del agente quedan iguales).
+  function reiniciarEnServidor() {
+    return fetch("/simulador/api/reiniciar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario_id: usuarioId }),
+    }).catch(() => {});
+  }
+
+  document.getElementById("reiniciar").addEventListener("click", async () => {
+    if (ocupado) return;
+    await reiniciarEnServidor();
+    pantallaInicial();
+    entrada.focus();
+  });
+
+  // Al abrir la página empezamos siempre una conversación nueva.
+  reiniciarEnServidor();
+  pantallaInicial();
+  entrada.focus();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+# Configuración de la clínica de demostración.
+# TODOS LOS DATOS SON INVENTADOS. Para sumar otra clínica, copia este archivo
+# con otro nombre (por ejemplo clinicas/otra-clinica.yaml) y cambia los datos.
+
+id: sonrisa-demo
+nombre: Clínica Dental Sonrisa Demo
+ciudad: Trinidad, Beni, Bolivia
+direccion: Calle Nicolás Suárez Nº 245, a media cuadra de la Plaza José Ballivián
+referencia: Frente a la farmacia Santa Cruz, portón azul
+telefono_recepcion: "+591 3 462 0000"
+whatsapp: "+591 70000000"
+moneda: Bs
+
+horarios:
+  lunes: "08:00 - 12:00 y 14:30 - 19:00"
+  martes: "08:00 - 12:00 y 14:30 - 19:00"
+  miercoles: "08:00 - 12:00 y 14:30 - 19:00"
+  jueves: "08:00 - 12:00 y 14:30 - 19:00"
+  viernes: "08:00 - 12:00 y 14:30 - 19:00"
+  sabado: "08:00 - 12:30"
+  domingo: "Cerrado"
+
+# Servicios: precio en Bs y duración aproximada en minutos.
+servicios:
+  - nombre: Consulta y diagnóstico
+    precio: 100
+    duracion_min: 30
+    descripcion: Revisión general de dientes y encías, con plan de tratamiento.
+  - nombre: Limpieza dental (profilaxis)
+    precio: 200
+    duracion_min: 45
+    descripcion: Limpieza con ultrasonido y pulido.
+  - nombre: Curación con resina
+    precio: 250
+    duracion_min: 45
+    descripcion: Restauración de una pieza con resina del color del diente.
+  - nombre: Extracción simple
+    precio: 220
+    duracion_min: 40
+    descripcion: Extracción de una pieza sin cirugía.
+  - nombre: Endodoncia (tratamiento de conducto)
+    precio: 900
+    duracion_min: 90
+    descripcion: Precio desde, por pieza. Puede requerir más de una sesión.
+  - nombre: Blanqueamiento dental
+    precio: 1200
+    duracion_min: 60
+    descripcion: Blanqueamiento en consultorio, una sesión.
+  - nombre: Ortodoncia (evaluación inicial)
+    precio: 150
+    duracion_min: 40
+    descripcion: Evaluación, fotos y plan para brackets.
+  - nombre: Odontopediatría (consulta para niños)
+    precio: 120
+    duracion_min: 30
+    descripcion: Consulta para niños de 2 a 12 años.
+
+formas_de_pago:
+  - Efectivo (Bs)
+  - Transferencia bancaria
+  - Pago por código QR
+  - Tarjeta de débito o crédito
+
+preguntas_frecuentes:
+  - pregunta: ¿Necesito sacar cita o puedo ir sin cita?
+    respuesta: Recomendamos sacar cita para no esperar. Atendemos sin cita solo si hay espacio libre.
+  - pregunta: ¿Atienden a niños?
+    respuesta: Sí, tenemos consulta de odontopediatría para niños de 2 a 12 años.
+  - pregunta: ¿Aceptan seguros médicos?
+    respuesta: Por ahora no trabajamos con seguros; entregamos factura para que puedas gestionar el reembolso.
+  - pregunta: ¿Emiten factura?
+    respuesta: Sí, emitimos factura en todos los tratamientos.
+  - pregunta: ¿Se puede pagar en cuotas?
+    respuesta: Para ortodoncia y tratamientos largos ofrecemos pagos en cuotas mensuales. Recepción te da los detalles.
+  - pregunta: ¿Cuánto dura la primera consulta?
+    respuesta: La consulta y diagnóstico dura unos 30 minutos.
+  - pregunta: ¿Hay parqueo?
+    respuesta: Hay espacio para motos frente a la clínica; para autos, en la calle de al lado.
+  - pregunta: ¿Qué hago si llego tarde a mi cita?
+    respuesta: Avísanos por este chat. Si llegas más de 15 minutos tarde, puede que tengamos que reprogramar.
+  - pregunta: ¿Cómo cancelo o cambio mi cita?
+    respuesta: Escríbenos por este chat con al menos 12 horas de anticipación y te ayudamos a cambiarla.
+  - pregunta: ¿El blanqueamiento duele?
+    respuesta: Algunas personas sienten sensibilidad leve por uno o dos días. El odontólogo lo evalúa en la consulta.

@@ -1,6 +1,17 @@
 # Dependencias del proyecto. Se irán agregando más en cada paso.
+
+# Servidor web
 fastapi>=0.115
 uvicorn[standard]>=0.30
+
+# Configuración: .env y archivos YAML de las clínicas
 python-dotenv>=1.0
+pyyaml>=6.0
+
+# Proveedores de IA (SDK oficiales)
+google-genai>=3.0      # Gemini
+anthropic>=2.0         # Claude
+
+# Pruebas
 pytest>=8.0
 httpx>=0.27  # lo usa el cliente de pruebas de FastAPI

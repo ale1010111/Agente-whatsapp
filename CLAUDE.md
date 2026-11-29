@@ -49,7 +49,8 @@ derivar_a_recepcion.
 
 ## Plan por pasos
 1. Servidor mínimo con FastAPI (rutas `/` y `/salud`). ✅
-2. Agente con IA en un simulador web (chat en el navegador) con datos de la clínica.
+2. Agente con IA en un simulador web (chat en el navegador) con datos de la clínica. ✅
+   (modelo Gemini: `gemini-3.5-flash-lite`; historial en memoria en app/agente/historial.py)
 3. Herramientas conectadas a Google Calendar.
 4. Reglas de urgencia, derivación y límite de vueltas.
 5. Conexión a WhatsApp Cloud API (número de prueba + túnel de Cloudflare + webhook).
