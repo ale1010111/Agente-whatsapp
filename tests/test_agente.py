@@ -31,6 +31,24 @@ def test_el_prompt_incluye_los_datos_de_la_clinica(clinica):
     assert "diagnósticos" in prompt
 
 
+def test_el_prompt_respeta_el_trato_de_la_clinica(clinica):
+    from app.agente.prompts import saludo_inicial
+
+    assert clinica["trato"] == "usted"
+    assert '"usted"' in construir_prompt_sistema(clinica)
+    assert "le puedo ayudar" in saludo_inicial(clinica)
+
+    clinica_tu = {**clinica, "trato": "tú"}
+    assert '"tú"' in construir_prompt_sistema(clinica_tu)
+    assert "te puedo ayudar" in saludo_inicial(clinica_tu)
+
+
+def test_los_datos_de_contacto_de_la_demo_son_ficticios(clinica):
+    assert clinica["telefono_recepcion"] == "+591 3 000 0000"
+    assert clinica["whatsapp"] == "+591 70000000"
+    assert "ejemplo" in clinica["direccion"].lower()
+
+
 # ---------- Historial ----------
 
 def test_el_historial_guarda_solo_los_ultimos_mensajes():

@@ -222,6 +222,9 @@
   const estado = document.getElementById("estado");
   const sugerencias = document.getElementById("sugerencias");
 
+  // El servidor reemplaza este texto por el saludo de la clínica (con "usted" o "tú").
+  const SALUDO_INICIAL = "{{SALUDO_INICIAL}}";
+
   // Cada navegador recibe un identificador propio, guardado en localStorage,
   // para que el servidor sepa de quién es cada conversación.
   function obtenerUsuarioId() {
@@ -284,7 +287,7 @@
     fecha.className = "fecha";
     fecha.textContent = "HOY";
     mensajes.appendChild(fecha);
-    agregarBurbuja("¡Hola! 👋 Soy el asistente virtual de {{NOMBRE_CLINICA}}. ¿En qué te puedo ayudar?", "bot");
+    agregarBurbuja(SALUDO_INICIAL, "bot");
     sugerencias.style.display = "flex";
   }
 

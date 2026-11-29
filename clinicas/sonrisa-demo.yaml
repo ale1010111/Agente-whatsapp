@@ -5,11 +5,14 @@
 id: sonrisa-demo
 nombre: Clínica Dental Sonrisa Demo
 ciudad: Trinidad, Beni, Bolivia
-direccion: Calle Nicolás Suárez Nº 245, a media cuadra de la Plaza José Ballivián
-referencia: Frente a la farmacia Santa Cruz, portón azul
-telefono_recepcion: "+591 3 462 0000"
+direccion: Calle Ficticia Nº 123, Barrio Demostración (dirección de ejemplo)
+referencia: Edificio de ejemplo, portón azul (referencia de ejemplo)
+telefono_recepcion: "+591 3 000 0000"
 whatsapp: "+591 70000000"
 moneda: Bs
+
+# Cómo trata el asistente a los pacientes: "usted" (formal) o "tu" (cercano).
+trato: usted
 
 horarios:
   lunes: "08:00 - 12:00 y 14:30 - 19:00"
@@ -67,18 +70,18 @@ preguntas_frecuentes:
   - pregunta: ¿Atienden a niños?
     respuesta: Sí, tenemos consulta de odontopediatría para niños de 2 a 12 años.
   - pregunta: ¿Aceptan seguros médicos?
-    respuesta: Por ahora no trabajamos con seguros; entregamos factura para que puedas gestionar el reembolso.
+    respuesta: Por ahora no trabajamos con seguros; entregamos factura para que pueda gestionar el reembolso.
   - pregunta: ¿Emiten factura?
     respuesta: Sí, emitimos factura en todos los tratamientos.
   - pregunta: ¿Se puede pagar en cuotas?
-    respuesta: Para ortodoncia y tratamientos largos ofrecemos pagos en cuotas mensuales. Recepción te da los detalles.
+    respuesta: Para ortodoncia y tratamientos largos ofrecemos pagos en cuotas mensuales. Recepción le da los detalles.
   - pregunta: ¿Cuánto dura la primera consulta?
     respuesta: La consulta y diagnóstico dura unos 30 minutos.
   - pregunta: ¿Hay parqueo?
     respuesta: Hay espacio para motos frente a la clínica; para autos, en la calle de al lado.
   - pregunta: ¿Qué hago si llego tarde a mi cita?
-    respuesta: Avísanos por este chat. Si llegas más de 15 minutos tarde, puede que tengamos que reprogramar.
+    respuesta: Avise por este chat. Si llega más de 15 minutos tarde, puede que haya que reprogramar.
   - pregunta: ¿Cómo cancelo o cambio mi cita?
-    respuesta: Escríbenos por este chat con al menos 12 horas de anticipación y te ayudamos a cambiarla.
+    respuesta: Escríbanos por este chat con al menos 12 horas de anticipación y le ayudamos a cambiarla.
   - pregunta: ¿El blanqueamiento duele?
     respuesta: Algunas personas sienten sensibilidad leve por uno o dos días. El odontólogo lo evalúa en la consulta.

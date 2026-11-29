@@ -8,6 +8,7 @@ Rutas:
     POST /simulador/api/reiniciar   -> borra la conversación
 """
 
+import json
 from functools import lru_cache
 from html import escape
 from pathlib import Path
@@ -18,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from app.agente.ciclo import Agente
 from app.agente.historial import HistorialEnMemoria
+from app.agente.prompts import saludo_inicial
 from app.config import cargar_clinica, obtener_config
 from app.ia.proveedor import crear_proveedor
 
@@ -57,6 +59,8 @@ def pagina_simulador():
     html = PLANTILLA.read_text(encoding="utf-8")
     html = html.replace("{{NOMBRE_CLINICA}}", escape(clinica["nombre"]))
     html = html.replace("{{CIUDAD_CLINICA}}", escape(clinica.get("ciudad", "")))
+    # El saludo va dentro de JavaScript: json.dumps lo deja como texto JS seguro.
+    html = html.replace('"{{SALUDO_INICIAL}}"', json.dumps(saludo_inicial(clinica)))
     return HTMLResponse(html)
 
 

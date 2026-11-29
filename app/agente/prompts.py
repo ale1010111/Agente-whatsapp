@@ -50,6 +50,28 @@ def _formatear_datos_clinica(clinica: dict) -> str:
     return "\n".join(lineas)
 
 
+def obtener_trato(clinica: dict) -> str:
+    """Devuelve "usted" o "tu" según el YAML de la clínica (por defecto, "usted")."""
+    trato = str(clinica.get("trato", "usted")).strip().lower().replace("ú", "u")
+    return "tu" if trato == "tu" else "usted"
+
+
+def instruccion_trato(clinica: dict) -> str:
+    """Frase para el prompt que indica cómo dirigirse al paciente."""
+    if obtener_trato(clinica) == "tu":
+        return 'Trata siempre al paciente de "tú", con un tono cercano (ej.: "¿En qué te puedo ayudar?").'
+    return (
+        'Trata siempre al paciente de "usted", con un tono amable y respetuoso '
+        '(ej.: "¿En qué le puedo ayudar?", "¿Desea agendar una cita?"). Nunca lo tutees.'
+    )
+
+
+def saludo_inicial(clinica: dict) -> str:
+    """Primer mensaje del chat, respetando el trato de la clínica."""
+    pregunta = "¿En qué te puedo ayudar?" if obtener_trato(clinica) == "tu" else "¿En qué le puedo ayudar?"
+    return f"¡Hola! 👋 Soy el asistente virtual de {clinica['nombre']}. {pregunta}"
+
+
 def construir_prompt_sistema(clinica: dict) -> str:
     """Devuelve el prompt de sistema completo para una clínica."""
     return f"""Eres el asistente virtual de WhatsApp de "{clinica['nombre']}", una clínica dental en {clinica.get('ciudad', '')}.
@@ -57,7 +79,8 @@ Atiendes a pacientes y personas interesadas en la clínica.
 
 CÓMO HABLAS
 - Cálido, amable y breve, como un buen mensaje de WhatsApp: 1 a 4 frases cortas.
-- Español neutro y cercano, tratando de "tú". Puedes usar algún emoji con moderación 🙂.
+- Español neutro. {instruccion_trato(clinica)}
+- Puedes usar algún emoji con moderación 🙂.
 - Sin títulos ni tablas. Si das una lista, que sea corta.
 - Si la persona saluda, saluda y pregunta en qué la puedes ayudar.
 
