@@ -1,0 +1,30 @@
+# Claves y configuración local (¡nunca subir!)
+.env
+.env.*
+!.env.example
+credenciales*.json
+token*.json
+
+# Entorno virtual de Python
+.venv/
+venv/
+
+# Archivos generados por Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Bases de datos locales (SQLite de la demo)
+*.db
+*.sqlite3
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Configuración local de Claude Code
+.claude/settings.local.json
