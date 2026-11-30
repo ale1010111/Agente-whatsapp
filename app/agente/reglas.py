@@ -91,6 +91,12 @@ def detectar_pedido_humano(texto: str, clinica: dict) -> str | None:
     return _buscar_frase(texto, clinica.get("frases_pedido_humano") or PEDIDO_HUMANO_BASE)
 
 
+def detectar_pedido_eliminacion(texto: str) -> bool:
+    """¿El paciente pide eliminar sus datos? (lo que indica la página /eliminacion-datos)."""
+    limpio = f" {normalizar(texto)} "
+    return any(f" {f} " in limpio for f in ("eliminar mis datos", "borrar mis datos", "eliminen mis datos", "borren mis datos"))
+
+
 def es_confirmacion(texto: str) -> bool:
     """¿El mensaje del paciente es un "sí"? ("Sí, confirmo", "dale", "ok, perfecto"...)."""
     limpio = normalizar(texto)
@@ -139,6 +145,18 @@ def mensaje_pedido_humano(clinica: dict) -> str:
     return (
         "¡Claro! 🙂 Ya avisé a recepción y una persona te atenderá por este chat en breve. "
         f"Si prefieres, también puedes llamar al {telefono}."
+    )
+
+
+def mensaje_eliminacion_datos(clinica: dict) -> str:
+    if _usted(clinica):
+        return (
+            "Recibimos su pedido para eliminar sus datos 🙏. Una persona de recepción lo confirmará "
+            "en un máximo de 5 días hábiles, y sus datos se eliminarán en un máximo de 30 días."
+        )
+    return (
+        "Recibimos tu pedido para eliminar tus datos 🙏. Una persona de recepción lo confirmará "
+        "en un máximo de 5 días hábiles, y tus datos se eliminarán en un máximo de 30 días."
     )
 
 

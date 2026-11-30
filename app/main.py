@@ -13,9 +13,11 @@ from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.agenda import ErrorAgenda
 from app.canales import paginas, recepcion, simulador, whatsapp
+from app.config import RAIZ
 from app.ia.proveedor import ErrorProveedorIA
 
 # Mensajes de registro (logs) en la consola, útiles para ver errores.
@@ -30,9 +32,11 @@ app = FastAPI(
 # Conectamos las rutas del simulador web (/simulador ...) y del panel de recepción (/recepcion ...).
 app.include_router(simulador.router)
 app.include_router(recepcion.router)
-# WhatsApp Cloud API (/webhook/whatsapp) y páginas informativas (/privacidad).
+# WhatsApp Cloud API (/webhook/whatsapp) y páginas informativas (/privacidad, /eliminacion-datos).
 app.include_router(whatsapp.router)
 app.include_router(paginas.router)
+# Archivos estáticos (por ejemplo, el ícono de la app en /static/icono-app.png).
+app.mount("/static", StaticFiles(directory=RAIZ / "static"), name="static")
 
 
 @app.exception_handler(ErrorProveedorIA)

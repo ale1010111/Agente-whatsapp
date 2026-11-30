@@ -241,3 +241,25 @@ def test_pagina_de_privacidad(web):
     assert r.status_code == 200
     assert "Política de privacidad" in r.text
     assert "Clínica Dental Sonrisa Demo" in r.text
+    assert 'href="/eliminacion-datos"' in r.text
+
+
+def test_pagina_de_eliminacion_de_datos(web):
+    r = web.get("/eliminacion-datos")
+    assert r.status_code == 200
+    assert "ELIMINAR MIS DATOS" in r.text
+    assert "alexsalinas.200q@gmail.com" in r.text
+    assert "5 días hábiles" in r.text and "30 días" in r.text
+
+
+def test_icono_de_la_app_se_sirve(web):
+    r = web.get("/static/icono-app.png")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "image/png"
+
+
+def test_eliminar_mis_datos_por_whatsapp_deriva_sin_ia(web, cliente_falso, proveedor_falso, agente):
+    publicar(web, mensaje_texto("ELIMINAR MIS DATOS", mensaje_id="wamid.DEL1"))
+    assert proveedor_falso.llamadas == []
+    assert "eliminar sus datos" in cliente_falso.enviados[0]["texto"]
+    assert agente.historial.obtener_derivacion(PACIENTE).motivo == "Pidió eliminar sus datos"

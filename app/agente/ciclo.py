@@ -92,7 +92,15 @@ class Agente:
             self._guardar(usuario_id, texto, respuesta, ahora)
             return respuesta
 
-        # --- 2. Pide una persona: respuesta fija, sin IA ---
+        # --- 2a. Pide eliminar sus datos ("ELIMINAR MIS DATOS"): lo atiende recepción ---
+        if reglas.detectar_pedido_eliminacion(texto):
+            log.warning("PEDIDO DE ELIMINACIÓN DE DATOS | usuario=%s", usuario_id)
+            self.historial.marcar_derivada(usuario_id, "Pidió eliminar sus datos", tipo="otro", hora=ahora)
+            respuesta = reglas.mensaje_eliminacion_datos(self.clinica)
+            self._guardar(usuario_id, texto, respuesta, ahora)
+            return respuesta
+
+        # --- 2b. Pide una persona: respuesta fija, sin IA ---
         pedido = reglas.detectar_pedido_humano(texto, self.clinica)
         if pedido:
             log.warning("PEDIDO DE HUMANO (%s) | usuario=%s", pedido, usuario_id)

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eliminación de datos · {{NOMBRE_CLINICA}}</title>
+<style>
+  :root { --verde: #0f8f6f; --texto: #15211c; --suave: #5b6a64; --borde: #e3e8e6; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f3f5f4; color: var(--texto); line-height: 1.65;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+  .hoja {
+    max-width: 760px; margin: 40px auto; background: #fff; border: 1px solid var(--borde);
+    border-radius: 16px; padding: 44px 48px;
+  }
+  .marca { display: flex; align-items: center; gap: 10px; color: var(--verde); font-weight: 600; font-size: 14px; }
+  .marca span { width: 10px; height: 10px; border-radius: 50%; background: var(--verde); }
+  h1 { font-size: 28px; letter-spacing: -.02em; margin: 14px 0 4px; }
+  .fecha { color: var(--suave); font-size: 14px; margin: 0 0 28px; }
+  h2 { font-size: 17px; margin: 30px 0 8px; }
+  p, li { color: #2c3934; font-size: 15.5px; }
+  .opciones { display: grid; gap: 14px; margin: 18px 0 8px; }
+  .opcion { border: 1px solid var(--borde); border-radius: 12px; padding: 16px 18px; }
+  .opcion h3 { margin: 0 0 6px; font-size: 15.5px; }
+  .opcion p { margin: 0; }
+  code {
+    background: #e3f4ee; color: #0b6e56; padding: 2px 8px; border-radius: 6px;
+    font-family: inherit; font-weight: 700; letter-spacing: .02em;
+  }
+  a { color: #0b6e56; font-weight: 600; }
+  .plazo { background: #fff7d6; border-radius: 10px; padding: 12px 16px; color: #5c4a00; }
+  @media (max-width: 640px) { .hoja { margin: 0; border-radius: 0; padding: 28px 22px; border: 0; } }
+</style>
+</head>
+<body>
+<main class="hoja">
+  <div class="marca"><span></span>{{NOMBRE_CLINICA}}</div>
+  <h1>Eliminación de datos</h1>
+  <p class="fecha">Última actualización: {{ACTUALIZADA}}</p>
+
+  <p>Puede pedir en cualquier momento que eliminemos los datos que guardamos sobre usted al usar el asistente
+  de WhatsApp de {{NOMBRE_CLINICA}}: su número de teléfono, el nombre de su perfil, sus mensajes y los datos
+  de sus citas.</p>
+
+  <h2>Cómo pedirlo</h2>
+  <div class="opciones">
+    <div class="opcion">
+      <h3>Opción 1: por WhatsApp</h3>
+      <p>Escriba al mismo número de la clínica el mensaje <code>ELIMINAR MIS DATOS</code>.
+      El asistente pasará su pedido a una persona de recepción.</p>
+    </div>
+    <div class="opcion">
+      <h3>Opción 2: por correo</h3>
+      <p>Envíe un correo a <a href="mailto:{{CORREO}}?subject=Eliminar%20mis%20datos">{{CORREO}}</a> con el asunto
+      "Eliminar mis datos" e indique el número de WhatsApp desde el que nos escribió.</p>
+    </div>
+  </div>
+
+  <h2>Plazo de respuesta</h2>
+  <p class="plazo">Confirmaremos que recibimos su pedido en un plazo máximo de <strong>5 días hábiles</strong>
+  y eliminaremos sus datos en un plazo máximo de <strong>30 días</strong>.</p>
+
+  <h2>Qué se elimina</h2>
+  <ul>
+    <li>Las conversaciones con el asistente.</li>
+    <li>Sus citas futuras y los datos de contacto guardados en ellas.</li>
+  </ul>
+  <p>Solo conservaremos la información que la ley nos obligue a guardar (por ejemplo, facturas emitidas).
+  Le avisaremos cuando la eliminación esté completa.</p>
+
+  <p style="margin-top:28px">Más información en nuestra <a href="/privacidad">política de privacidad</a>.</p>
+</main>
+</body>
+</html>
