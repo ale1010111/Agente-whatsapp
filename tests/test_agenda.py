@@ -72,8 +72,8 @@ def test_no_ofrece_horarios_ocupados(clinica, agenda):
 def test_ver_disponibilidad(clinica, agenda):
     r = ejecutar_herramienta("ver_disponibilidad", {"servicio": "limpieza", "fecha": "2026-12-01"}, contexto(clinica, agenda))
     assert r["servicio"] == "Limpieza dental (profilaxis)"
-    assert r["fecha_texto"] == "martes 1 de diciembre de 2026"
-    assert "08:00" in r["horarios_libres"]
+    assert r["fecha_texto"] == "mañana, martes 1 de diciembre"
+    assert {"hora": "08:00", "decir": "8:00 de la mañana"} in r["horarios_libres"]
 
 
 def test_ver_disponibilidad_en_dia_cerrado_sugiere_otro_dia(clinica, agenda):
@@ -98,7 +98,7 @@ def test_agendar_guarda_los_datos_y_no_permite_superponer(clinica, agenda):
         "confirmado_por_paciente": True,
     }
     r = ejecutar_herramienta("agendar_cita", args, contexto(clinica, agenda, "web-ana"))
-    assert r["agendada"] is True and r["hora_fin"] == "09:45"
+    assert r["agendada"] is True and r["hora_fin_texto"] == "9:45 de la mañana"
 
     cita = agenda.obtener_cita(r["cita_id"])
     assert cita.paciente_nombre == "Ana Rojas"

@@ -16,11 +16,10 @@ from zoneinfo import ZoneInfo
 
 from app.agenda.interfaz import AdaptadorAgenda, Evento
 
+from app.agenda.formato import fecha_larga
+
 # Claves de días en el YAML, en el orden de datetime.weekday() (lunes = 0).
 DIAS_YAML = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
-DIAS_ES = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
-MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
-            "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
 
 def zona_de(clinica: dict) -> ZoneInfo:
@@ -35,7 +34,7 @@ def reglas_agenda(clinica: dict) -> dict:
 
 def fecha_en_texto(dia: date) -> str:
     """date(2026, 12, 1) -> 'martes 1 de diciembre de 2026'."""
-    return f"{DIAS_ES[dia.weekday()]} {dia.day} de {MESES_ES[dia.month - 1]} de {dia.year}"
+    return fecha_larga(dia, con_anio=True)
 
 
 def tramos_del_dia(clinica: dict, dia: date) -> list[tuple[time, time]]:

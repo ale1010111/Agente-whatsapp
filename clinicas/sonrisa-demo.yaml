@@ -14,6 +14,11 @@ moneda: Bs
 # Cómo trata el asistente a los pacientes: "usted" (formal) o "tu" (cercano).
 trato: usted
 
+# Cómo se escriben las horas al paciente:
+#   12h -> "8:00 de la mañana", "2:30 de la tarde"
+#   24h -> "08:00", "14:30"
+formato_hora: 12h
+
 zona_horaria: America/La_Paz
 
 # Reglas para ofrecer turnos.

@@ -16,9 +16,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Callable
 
+from app.agenda.formato import fecha_para_paciente, formato_hora_de, hora_para_paciente
 from app.agenda.disponibilidad import (
     eventos_del_dia,
-    fecha_en_texto,
     horarios_libres,
     motivo_no_disponible,
     reglas_agenda,
@@ -175,15 +175,32 @@ def _leer_inicio(ctx: ContextoHerramientas, fecha_texto: str, hora_texto: str) -
     return datetime.combine(dia, hora, zona_de(ctx.clinica))
 
 
-def _describir_cita(cita: Cita) -> dict:
+def _fecha_paciente(ctx: ContextoHerramientas, dia: date) -> str:
+    """Fecha como se la decimos al paciente: "mañana, martes 1 de diciembre"."""
+    return fecha_para_paciente(dia, ctx.ahora().date())
+
+
+def _horarios(ctx: ContextoHerramientas, horas: list[datetime]) -> list[dict]:
+    """
+    Cada horario en dos formatos:
+    - "hora": técnico (14:30), para volver a llamar a una herramienta.
+    - "decir": para el paciente ("2:30 de la tarde"), según formato_hora del YAML.
+    """
+    formato = formato_hora_de(ctx.clinica)
+    return [{"hora": h.strftime("%H:%M"), "decir": hora_para_paciente(h, formato)} for h in horas]
+
+
+def _describir_cita(ctx: ContextoHerramientas, cita: Cita) -> dict:
+    formato = formato_hora_de(ctx.clinica)
     return {
         "cita_id": cita.id,
         "servicio": cita.servicio,
         "paciente": cita.paciente_nombre,
         "fecha": cita.inicio.date().isoformat(),
-        "fecha_texto": fecha_en_texto(cita.inicio.date()),
+        "fecha_texto": _fecha_paciente(ctx, cita.inicio.date()),
         "hora": cita.inicio.strftime("%H:%M"),
-        "hora_fin": cita.fin.strftime("%H:%M"),
+        "hora_texto": hora_para_paciente(cita.inicio, formato),
+        "hora_fin_texto": hora_para_paciente(cita.fin, formato),
     }
 
 
@@ -211,8 +228,8 @@ def ver_disponibilidad(ctx: ContextoHerramientas, servicio: str, fecha: str) -> 
         "servicio": s["nombre"],
         "duracion_min": s["duracion_min"],
         "fecha": dia.isoformat(),
-        "fecha_texto": fecha_en_texto(dia),
-        "horarios_libres": [h.strftime("%H:%M") for h in libres],
+        "fecha_texto": _fecha_paciente(ctx, dia),
+        "horarios_libres": _horarios(ctx, libres),
     }
 
     # Si ese día no hay lugar, buscamos el próximo día con turnos (hasta 14 días después).
@@ -226,8 +243,8 @@ def ver_disponibilidad(ctx: ContextoHerramientas, servicio: str, fecha: str) -> 
             if libres_otro:
                 resultado["proximo_dia_con_turnos"] = {
                     "fecha": otro.isoformat(),
-                    "fecha_texto": fecha_en_texto(otro),
-                    "horarios_libres": [h.strftime("%H:%M") for h in libres_otro],
+                    "fecha_texto": _fecha_paciente(ctx, otro),
+                    "horarios_libres": _horarios(ctx, libres_otro),
                 }
                 break
     return resultado
@@ -266,12 +283,12 @@ def agendar_cita(
         paciente_contacto=ctx.usuario_id,
     )
     log.info("Cita agendada %s para %s", cita.id, ctx.usuario_id)
-    return {"agendada": True, **_describir_cita(cita)}
+    return {"agendada": True, **_describir_cita(ctx, cita)}
 
 
 def buscar_citas_del_paciente(ctx: ContextoHerramientas) -> dict:
     citas = ctx.agenda.buscar_citas(ctx.usuario_id, ctx.ahora())
-    return {"citas": [_describir_cita(c) for c in citas]}
+    return {"citas": [_describir_cita(ctx, c) for c in citas]}
 
 
 def reprogramar_o_cancelar(
@@ -289,7 +306,7 @@ def reprogramar_o_cancelar(
     if accion == "cancelar":
         ctx.agenda.cancelar_cita(cita.id)
         log.info("Cita cancelada %s por %s", cita.id, ctx.usuario_id)
-        return {"cancelada": True, **_describir_cita(cita)}
+        return {"cancelada": True, **_describir_cita(ctx, cita)}
 
     if accion != "reprogramar":
         raise ErrorHerramienta("La acción debe ser 'reprogramar' o 'cancelar'.")
@@ -304,10 +321,10 @@ def reprogramar_o_cancelar(
     if motivo:
         raise ErrorHerramienta(f"No se pudo reprogramar: {motivo}")
 
-    anterior = _describir_cita(cita)
+    anterior = _describir_cita(ctx, cita)
     nueva = ctx.agenda.mover_cita(cita.id, inicio, inicio + timedelta(minutes=duracion))
     log.info("Cita reprogramada %s por %s", cita.id, ctx.usuario_id)
-    return {"reprogramada": True, "antes": anterior, "ahora": _describir_cita(nueva)}
+    return {"reprogramada": True, "antes": anterior, "ahora": _describir_cita(ctx, nueva)}
 
 
 def derivar_a_recepcion(ctx: ContextoHerramientas, motivo: str) -> dict:

@@ -70,6 +70,9 @@ derivar_a_recepcion.
 - Código simple y comentado en español.
 
 ## Comandos útiles
+Atajo: doble clic en `iniciar.bat` (raíz del proyecto) activa el `.venv`, arranca el servidor
+y abre el simulador en el navegador.
+
 ```powershell
 .\.venv\Scripts\Activate.ps1          # activar el entorno virtual
 pip install -r requirements.txt       # instalar dependencias

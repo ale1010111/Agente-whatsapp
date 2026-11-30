@@ -6,9 +6,10 @@ conversación: quién es, cómo debe hablar y qué información puede usar.
 Lo armamos con los datos del YAML de la clínica, así cada clínica tiene su propio prompt.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 from app.agenda.disponibilidad import fecha_en_texto, zona_de
+from app.agenda.formato import formato_hora_de, hora_para_paciente
 
 NOMBRES_DIAS = {
     "lunes": "Lunes",
@@ -133,7 +134,10 @@ CITAS (usa las herramientas, nunca inventes horarios ni confirmes sin la herrami
   "¿Confirma que desea cancelar/cambiar su cita del <día> a las <hora>?". Solo cuando responda
   que sí, usa reprogramar_o_cancelar con confirmado_por_paciente=true.
 - Si una herramienta devuelve "error", explícalo con tus palabras y ofrece una alternativa.
-- Escribe las horas como "09:30" y las fechas como "martes 2 de diciembre".
+- Al hablar con el paciente, escribe fechas y horas EXACTAMENTE como vienen en "fecha_texto",
+  "decir" y "hora_texto" de las herramientas (por ejemplo "mañana, martes 1 de diciembre" y
+  "{hora_para_paciente(time(14, 30), formato_hora_de(clinica))}"). Para llamar a las herramientas usa
+  siempre "fecha" (AAAA-MM-DD) y "hora" (HH:MM).
 
 {_texto_fecha_actual(ahora)}
 
