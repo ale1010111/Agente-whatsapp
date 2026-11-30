@@ -72,6 +72,58 @@ servicios:
     duracion_min: 30
     descripcion: Consulta para niños de 2 a 12 años.
 
+# Palabras de urgencia: si el paciente escribe alguna, el agente NO usa la IA, responde con un
+# mensaje fijo con el teléfono de recepción y pasa la conversación a recepción.
+# Se comparan sin tildes ni mayúsculas. Si borras esta lista, se usa la lista base del código
+# (app/agente/reglas.py). También existe "frases_pedido_humano" (opcional) para los pedidos de persona.
+palabras_urgencia:
+  # Sangrado que no para
+  - no para de sangrar
+  - no deja de sangrar
+  - sangra mucho
+  - sangrado abundante
+  - sangrando mucho
+  - mucha sangre
+  - sangrado
+  # Dolor muy fuerte
+  - dolor muy fuerte
+  - dolor fuerte
+  - dolor insoportable
+  - dolor terrible
+  - me duele muchísimo
+  - me muero de dolor
+  - no aguanto el dolor
+  - no soporto el dolor
+  # Hinchazón de cara
+  - cara hinchada
+  - se me hinchó la cara
+  - hinchazón
+  - inflamación de la cara
+  - cachete hinchado
+  - mejilla hinchada
+  # Fiebre con dolor dental
+  - fiebre
+  # Golpe o accidente
+  - golpe
+  - me golpeé
+  - se golpeó
+  - me pegué
+  - accidente
+  - me caí
+  - se cayó
+  - choque
+  # Diente roto o caído
+  - diente roto
+  - se me rompió un diente
+  - se me rompió el diente
+  - se me quebró
+  - diente quebrado
+  - diente caído
+  - se me cayó un diente
+  - se me cayó el diente
+  - se me salió un diente
+  - se me salió el diente
+
 formas_de_pago:
   - Efectivo (Bs)
   - Transferencia bancaria

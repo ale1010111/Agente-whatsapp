@@ -47,6 +47,12 @@
     display: grid; place-items: center;
   }
 
+  .enlace-panel {
+    display: inline-block; margin-top: 22px; color: var(--verde-oscuro); font-weight: 600;
+    text-decoration: none; border-bottom: 2px solid #b9e2d5; padding-bottom: 2px;
+  }
+  .enlace-panel:hover { border-color: var(--verde); }
+
   /* ---------- Marco del teléfono ---------- */
   .telefono {
     width: 390px; height: min(800px, calc(100vh - 48px));
@@ -170,6 +176,7 @@
       <li>Nunca inventa precios ni da diagnósticos</li>
       <li>Pasa la conversación a recepción cuando hace falta</li>
     </ul>
+    <a class="enlace-panel" href="/recepcion" target="_blank">Ver el panel de recepción →</a>
   </section>
 
   <div class="telefono">
@@ -272,13 +279,28 @@
     estado.textContent = "escribiendo…";
   }
 
+  // ¿La conversación pasó a recepción? Cambia el estado de la cabecera.
+  let derivada = false;
+  function estadoBase() { return derivada ? "atendido por recepción" : "en línea"; }
+
   function ocultarEscribiendo() {
     document.getElementById("escribiendo")?.remove();
-    estado.textContent = "en línea";
+    estado.textContent = estadoBase();
+  }
+
+  // Aviso centrado (como los de WhatsApp) cuando la conversación pasa a recepción.
+  function avisoDerivada() {
+    const div = document.createElement("div");
+    div.className = "aviso";
+    div.textContent = "👩‍💼 Conversación transferida a recepción";
+    mensajes.appendChild(div);
+    mensajes.scrollTop = mensajes.scrollHeight;
   }
 
   function pantallaInicial() {
     mensajes.innerHTML = "";
+    derivada = false;
+    estado.textContent = estadoBase();
     const aviso = document.createElement("div");
     aviso.className = "aviso";
     aviso.textContent = "🔒 Demo con datos ficticios. Las respuestas las genera un asistente con IA.";
@@ -315,7 +337,11 @@
       const datos = await r.json();
       ocultarEscribiendo();
       if (r.ok) {
-        agregarBurbuja(datos.respuesta, "bot");
+        // Si la conversación está con recepción, el agente puede no responder (respuesta = null).
+        if (datos.respuesta) agregarBurbuja(datos.respuesta, "bot");
+        if (datos.derivada && !derivada) avisoDerivada();
+        derivada = datos.derivada;
+        estado.textContent = estadoBase();
       } else {
         agregarBurbuja(datos.error || "No pude responder. Intenta de nuevo.", "bot", "error");
       }

@@ -15,7 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.agenda import ErrorAgenda
-from app.canales import simulador
+from app.canales import recepcion, simulador
 from app.ia.proveedor import ErrorProveedorIA
 
 # Mensajes de registro (logs) en la consola, útiles para ver errores.
@@ -27,8 +27,9 @@ app = FastAPI(
     version="0.2.0",
 )
 
-# Conectamos las rutas del simulador web (/simulador ...).
+# Conectamos las rutas del simulador web (/simulador ...) y del panel de recepción (/recepcion ...).
 app.include_router(simulador.router)
+app.include_router(recepcion.router)
 
 
 @app.exception_handler(ErrorProveedorIA)
@@ -44,6 +45,7 @@ def inicio():
     return {
         "mensaje": "Hola, soy el agente de WhatsApp de la clínica Sonrisa Demo.",
         "simulador": "/simulador",
+        "recepcion": "/recepcion",
         "documentacion": "/docs",
     }
 

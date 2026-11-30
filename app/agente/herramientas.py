@@ -26,6 +26,7 @@ from app.agenda.disponibilidad import (
 )
 from app.agenda.interfaz import AdaptadorAgenda, Cita, ErrorAgenda
 from app.agente.historial import HistorialEnMemoria
+from app.agente.reglas import es_confirmacion, pidio_confirmacion
 from app.ia.proveedor import Herramienta
 
 log = logging.getLogger(__name__)
@@ -40,11 +41,19 @@ class ContextoHerramientas:
     historial: HistorialEnMemoria
     usuario_id: str  # identifica al paciente (su número de WhatsApp o el id del simulador)
     reloj: Callable[[], datetime] = field(default=None)  # devuelve "ahora" (las pruebas lo fijan)
+    # Para la regla "confirmar antes de agendar": el último mensaje del asistente (que debió
+    # pedir confirmación) y el mensaje actual del paciente (que debe ser un "sí").
+    ultimo_mensaje_asistente: str = ""
+    mensaje_paciente: str = ""
 
     def ahora(self) -> datetime:
         if self.reloj:
             return self.reloj()
         return datetime.now(zona_de(self.clinica))
+
+    def paciente_confirmo(self) -> bool:
+        """Regla fija: el asistente pidió confirmación y el paciente respondió que sí."""
+        return pidio_confirmacion(self.ultimo_mensaje_asistente) and es_confirmacion(self.mensaje_paciente)
 
 
 class ErrorHerramienta(Exception):
@@ -258,10 +267,12 @@ def agendar_cita(
     nombre_paciente: str,
     confirmado_por_paciente: bool = False,
 ) -> dict:
-    if not confirmado_por_paciente:
+    # Regla fija en código: no basta con que el modelo diga "confirmado"; el último mensaje del
+    # asistente debe haber pedido confirmación y el paciente debe haber respondido que sí.
+    if not confirmado_por_paciente or not ctx.paciente_confirmo():
         raise ErrorHerramienta(
-            "Antes de agendar, muestra al paciente el resumen (servicio, día, hora y nombre) "
-            "y espera que confirme."
+            "Todavía no se puede agendar: muestra al paciente el resumen (servicio, día, hora y nombre), "
+            "pregunta '¿Confirma la cita?' y espera su respuesta."
         )
     nombre = (nombre_paciente or "").strip()
     if len(nombre) < 2:
@@ -299,8 +310,10 @@ def reprogramar_o_cancelar(
     nueva_hora: str | None = None,
     confirmado_por_paciente: bool = False,
 ) -> dict:
-    if not confirmado_por_paciente:
-        raise ErrorHerramienta("Antes de cambiar la cita, confirma el cambio con el paciente.")
+    if not confirmado_por_paciente or not ctx.paciente_confirmo():
+        raise ErrorHerramienta(
+            "Todavía no se puede cambiar la cita: pregunta '¿Confirma que desea ...?' y espera su respuesta."
+        )
     cita = _cita_del_paciente(ctx, cita_id)
 
     if accion == "cancelar":
@@ -328,8 +341,8 @@ def reprogramar_o_cancelar(
 
 
 def derivar_a_recepcion(ctx: ContextoHerramientas, motivo: str) -> dict:
-    ctx.historial.marcar_derivada(ctx.usuario_id, motivo)
-    # Por ahora solo dejamos el aviso en el registro. Más adelante: notificar a recepción.
+    ctx.historial.marcar_derivada(ctx.usuario_id, motivo, tipo="otro", hora=ctx.ahora())
+    # La conversación aparece en el panel /recepcion y queda en el registro.
     log.warning("DERIVACIÓN A RECEPCIÓN | usuario=%s | motivo=%s", ctx.usuario_id, motivo)
     return {"derivada": True, "mensaje": "Recepción fue avisada y continuará la conversación."}
 

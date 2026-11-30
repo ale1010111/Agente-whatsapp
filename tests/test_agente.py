@@ -128,7 +128,7 @@ def test_la_pagina_del_simulador_carga(cliente):
 def test_el_simulador_responde_y_se_reinicia(cliente, agente):
     r = cliente.post("/simulador/api/mensaje", json={"usuario_id": "web-1", "texto": "Hola"})
     assert r.status_code == 200
-    assert r.json() == {"respuesta": "Respuesta de prueba"}
+    assert r.json() == {"respuesta": "Respuesta de prueba", "derivada": False}
     assert len(agente.historial.obtener("web-1")) == 2
 
     r = cliente.post("/simulador/api/reiniciar", json={"usuario_id": "web-1"})

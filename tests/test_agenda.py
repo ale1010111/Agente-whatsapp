@@ -20,8 +20,13 @@ def hora(dia: date, hh_mm: str) -> datetime:
     return datetime(dia.year, dia.month, dia.day, h, m, tzinfo=ZONA)
 
 
-def contexto(clinica, agenda, usuario="paciente-1"):
-    return ContextoHerramientas(clinica, agenda, HistorialEnMemoria(), usuario, reloj=lambda: AHORA)
+def contexto(clinica, agenda, usuario="paciente-1", confirmo=True):
+    """Contexto de prueba. Por defecto, el asistente pidió confirmación y el paciente dijo que sí."""
+    return ContextoHerramientas(
+        clinica, agenda, HistorialEnMemoria(), usuario, reloj=lambda: AHORA,
+        ultimo_mensaje_asistente="¿Confirma la cita?" if confirmo else "¿Qué día prefiere?",
+        mensaje_paciente="Sí, confirmo" if confirmo else "El martes",
+    )
 
 
 # ---------- Horarios de atención ----------
@@ -85,6 +90,9 @@ def test_ver_disponibilidad_en_dia_cerrado_sugiere_otro_dia(clinica, agenda):
 def test_agendar_exige_confirmacion_del_paciente(clinica, agenda):
     args = {"servicio": "limpieza", "fecha": "2026-12-01", "hora": "09:00", "nombre_paciente": "Ana Rojas"}
     r = ejecutar_herramienta("agendar_cita", {**args, "confirmado_por_paciente": False}, contexto(clinica, agenda))
+    assert "error" in r
+    # Regla en código: aunque el modelo diga "confirmado", si el paciente no dijo que sí, no se agenda.
+    r = ejecutar_herramienta("agendar_cita", {**args, "confirmado_por_paciente": True}, contexto(clinica, agenda, confirmo=False))
     assert "error" in r
     assert agenda.citas == {}
 
@@ -183,6 +191,9 @@ def test_el_ciclo_ejecuta_herramientas_y_devuelve_el_resultado_al_modelo(crear_a
         ]
     )
     agente = crear_agente(proveedor)
+    # Turno anterior: el asistente mostró el resumen y pidió confirmación.
+    agente.historial.agregar("web-ana", "usuario", "Una limpieza el martes a las 10, soy Ana Rojas")
+    agente.historial.agregar("web-ana", "asistente", "Limpieza, martes 1 de diciembre, 10:00, Ana Rojas. ¿Confirma?")
     respuesta = agente.responder("web-ana", "Sí, confirmo")
 
     assert "agendada" in respuesta
@@ -199,7 +210,7 @@ def test_el_ciclo_ejecuta_herramientas_y_devuelve_el_resultado_al_modelo(crear_a
         "derivar_a_recepcion",
     }
     # El historial guarda solo lo que vio el paciente.
-    assert [m["texto"] for m in agente.historial.obtener("web-ana")] == ["Sí, confirmo", respuesta]
+    assert [m["texto"] for m in agente.historial.obtener("web-ana")][-2:] == ["Sí, confirmo", respuesta]
 
 
 def test_el_ciclo_se_detiene_a_las_5_vueltas_y_deriva(crear_agente):

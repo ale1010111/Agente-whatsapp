@@ -71,7 +71,8 @@ def pagina_simulador():
 @router.post("/api/mensaje")
 def recibir_mensaje(entrada: MensajeEntrada, agente: Agente = Depends(obtener_agente)):
     respuesta = agente.responder(entrada.usuario_id, entrada.texto.strip())
-    return {"respuesta": respuesta}
+    # respuesta = None cuando la conversación está en manos de recepción (el agente calla).
+    return {"respuesta": respuesta, "derivada": agente.historial.esta_derivada(entrada.usuario_id)}
 
 
 @router.post("/api/reiniciar")

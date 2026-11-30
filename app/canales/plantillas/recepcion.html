@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recepción · {{NOMBRE_CLINICA}}</title>
+<style>
+  :root {
+    --verde: #0f8f6f;
+    --verde-oscuro: #0b6e56;
+    --verde-claro: #e3f4ee;
+    --fondo: #f3f5f4;
+    --tarjeta: #ffffff;
+    --borde: #e3e8e6;
+    --texto: #15211c;
+    --suave: #63716b;
+    --rojo: #d14343;     --rojo-claro: #fdeaea;
+    --azul: #2f6fd6;     --azul-claro: #e8f0fd;
+    --ambar: #c27a12;    --ambar-claro: #fdf3e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--texto);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  /* ---------- Barra superior ---------- */
+  .barra {
+    background: var(--tarjeta); border-bottom: 1px solid var(--borde);
+    position: sticky; top: 0; z-index: 2;
+  }
+  .barra-dentro {
+    max-width: 1100px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--verde);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .logo svg { width: 22px; height: 22px; }
+  .titulos { flex: 1; min-width: 0; }
+  .titulos .clinica { font-size: 13px; color: var(--suave); }
+  .titulos h1 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+  .en-vivo {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--suave);
+    background: var(--fondo); padding: 6px 12px; border-radius: 999px;
+  }
+  .en-vivo .punto {
+    width: 8px; height: 8px; border-radius: 50%; background: #20b97e;
+    box-shadow: 0 0 0 0 rgba(32,185,126,.5); animation: latido 2s infinite;
+  }
+  .en-vivo.error .punto { background: var(--rojo); animation: none; }
+  @keyframes latido { 70% { box-shadow: 0 0 0 7px rgba(32,185,126,0); } 100% { box-shadow: 0 0 0 0 rgba(32,185,126,0); } }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+  /* ---------- Resumen ---------- */
+  .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+  .dato {
+    background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 16px 18px;
+  }
+  .dato .valor { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .dato .etiqueta { font-size: 13px; color: var(--suave); margin-top: 2px; }
+  .dato.urgencia .valor { color: var(--rojo); }
+  .dato.humano .valor { color: var(--azul); }
+
+  .seccion-titulo { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 12px; }
+  .seccion-titulo h2 { font-size: 15px; margin: 0; }
+  .seccion-titulo span { font-size: 13px; color: var(--suave); }
+
+  /* ---------- Tarjetas de conversación ---------- */
+  .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .conv {
+    background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px;
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+    animation: entrar .25s ease-out;
+  }
+  .conv::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ambar); }
+  .conv.urgencia::before { background: var(--rojo); }
+  .conv.humano::before { background: var(--azul); }
+  @keyframes entrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .conv-cabecera { padding: 14px 16px 10px 20px; display: flex; gap: 12px; align-items: flex-start; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--verde-claro); color: var(--verde-oscuro);
+    display: grid; place-items: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+  .conv-info { flex: 1; min-width: 0; }
+  .conv-nombre { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-hora { font-size: 12.5px; color: var(--suave); margin-top: 2px; }
+  .etiqueta-tipo {
+    font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    background: var(--ambar-claro); color: var(--ambar);
+  }
+  .urgencia .etiqueta-tipo { background: var(--rojo-claro); color: var(--rojo); }
+  .humano .etiqueta-tipo { background: var(--azul-claro); color: var(--azul); }
+
+  .motivo { margin: 0 16px 10px 20px; font-size: 13.5px; color: #34413b; }
+  .motivo strong { font-weight: 600; }
+
+  .chat {
+    margin: 0 16px 0 20px; padding: 10px; background: #f6f3ee; border-radius: 10px;
+    display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto;
+  }
+  .msj {
+    max-width: 88%; padding: 6px 9px; border-radius: 8px; font-size: 13px; line-height: 1.35;
+    white-space: pre-wrap; word-wrap: break-word; box-shadow: 0 1px .5px rgba(0,0,0,.08);
+  }
+  .msj.usuario { align-self: flex-start; background: #fff; }
+  .msj.asistente { align-self: flex-end; background: #d9fdd3; }
+  .msj .quien { display: block; font-size: 11px; font-weight: 600; color: var(--suave); margin-bottom: 2px; }
+  .msj .h { float: right; font-size: 10.5px; color: var(--suave); margin: 4px 0 -2px 8px; }
+
+  .conv-pie { padding: 12px 16px 14px 20px; display: flex; align-items: center; gap: 10px; margin-top: auto; }
+  .pista { font-size: 12px; color: var(--suave); flex: 1; }
+  .boton {
+    border: 0; border-radius: 10px; padding: 9px 14px; font: inherit; font-size: 13.5px; font-weight: 600;
+    background: var(--verde); color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    transition: background .15s;
+  }
+  .boton:hover { background: var(--verde-oscuro); }
+  .boton:disabled { background: #a8bdb5; cursor: default; }
+  .boton svg { width: 16px; height: 16px; }
+
+  /* ---------- Sin conversaciones ---------- */
+  .vacio {
+    background: var(--tarjeta); border: 1px dashed #cdd8d3; border-radius: 16px;
+    padding: 56px 24px; text-align: center; color: var(--suave);
+  }
+  .vacio .icono {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--verde-claro); margin: 0 auto 14px;
+    display: grid; place-items: center;
+  }
+  .vacio .icono svg { width: 28px; height: 28px; }
+  .vacio h3 { color: var(--texto); margin: 0 0 6px; font-size: 16px; }
+  .vacio p { margin: 0; font-size: 14px; }
+  .vacio a { color: var(--verde-oscuro); font-weight: 600; }
+
+  .aviso-toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #15211c; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    opacity: 0; transition: all .2s; pointer-events: none;
+  }
+  .aviso-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 640px) {
+    .resumen { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .dato { padding: 12px; } .dato .valor { font-size: 22px; }
+    main { padding: 16px; } .barra-dentro { padding: 12px 16px; }
+    .en-vivo .texto { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="barra-dentro">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 3.5c-2.4 0-4 1.9-4 4.6 0 2.2.9 3.6 1.5 5.3.7 2 .9 6.6 2.8 6.6 1.6 0 1.6-4.4 4.2-4.4s2.6 4.4 4.2 4.4c1.9 0 2.1-4.6 2.8-6.6.6-1.7 1.5-3.1 1.5-5.3 0-2.7-1.6-4.6-4-4.6-1.8 0-2.7 1-4.5 1s-2.7-1-4.5-1z"/>
+      </svg>
+    </div>
+    <div class="titulos">
+      <div class="clinica">{{NOMBRE_CLINICA}}</div>
+      <h1>Panel de recepción</h1>
+    </div>
+    <div class="en-vivo" id="en-vivo"><span class="punto"></span><span class="texto" id="texto-vivo">En vivo</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="resumen">
+    <div class="dato"><div class="valor" id="total">0</div><div class="etiqueta">Conversaciones pendientes</div></div>
+    <div class="dato urgencia"><div class="valor" id="urgencias">0</div><div class="etiqueta">Urgencias</div></div>
+    <div class="dato humano"><div class="valor" id="humanos">0</div><div class="etiqueta">Pidieron una persona</div></div>
+  </section>
+
+  <div class="seccion-titulo">
+    <h2>Conversaciones derivadas</h2>
+    <span>El asistente no responde en estas conversaciones hasta que las devuelva.</span>
+  </div>
+
+  <div id="lista" class="lista"></div>
+</main>
+
+<div class="aviso-toast" id="toast"></div>
+
+<script>
+  const lista = document.getElementById("lista");
+  const TIPOS = {
+    urgencia: { etiqueta: "Urgencia", pista: "Llame al paciente lo antes posible." },
+    humano:   { etiqueta: "Pidió una persona", pista: "Responda desde el WhatsApp de la clínica." },
+    otro:     { etiqueta: "Derivada por el asistente", pista: "Revise la consulta y responda al paciente." },
+  };
+
+  const seguro = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  // Nombre visible del paciente. En WhatsApp será su número; en el simulador, un id "web-...".
+  function nombrePaciente(id) {
+    if (id.startsWith("web-")) return "Paciente del simulador · " + id.slice(4, 10);
+    return id;
+  }
+  function iniciales(id) {
+    return id.startsWith("web-") ? "S" : id.replace(/\D/g, "").slice(-2) || "P";
+  }
+
+  function haceCuanto(iso) {
+    const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if (min < 1) return "recién";
+    if (min < 60) return `hace ${min} min`;
+    const h = Math.floor(min / 60);
+    return `hace ${h} h`;
+  }
+
+  function tarjeta(c) {
+    const tipo = TIPOS[c.tipo] ? c.tipo : "otro";
+    const mensajes = c.mensajes.map((m) => `
+      <div class="msj ${m.rol}">
+        <span class="quien">${m.rol === "usuario" ? "Paciente" : "Asistente"}</span>${seguro(m.texto)}<span class="h">${m.hora}</span>
+      </div>`).join("");
+    return `
+      <article class="conv ${tipo}" data-id="${seguro(c.usuario_id)}">
+        <div class="conv-cabecera">
+          <div class="avatar">${seguro(iniciales(c.usuario_id))}</div>
+          <div class="conv-info">
+            <div class="conv-nombre">${seguro(nombrePaciente(c.usuario_id))}</div>
+            <div class="conv-hora">Derivada ${haceCuanto(c.hora_iso)} · ${c.hora}</div>
+          </div>
+          <span class="etiqueta-tipo">${TIPOS[tipo].etiqueta}</span>
+        </div>
+        <p class="motivo"><strong>Motivo:</strong> ${seguro(c.motivo)}</p>
+        <div class="chat">${mensajes || '<span class="pista">Sin mensajes.</span>'}</div>
+        <div class="conv-pie">
+          <span class="pista">${TIPOS[tipo].pista}</span>
+          <button class="boton" data-devolver="${seguro(c.usuario_id)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            Devolver al agente
+          </button>
+        </div>
+      </article>`;
+  }
+
+  function vacio() {
+    return `
+      <div class="vacio" style="grid-column: 1 / -1">
+        <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="#0f8f6f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h3>Todo en orden</h3>
+        <p>No hay conversaciones esperando a recepción. El asistente está atendiendo a los pacientes.</p>
+        <p style="margin-top:10px">Pruebe escribir "quiero hablar con una persona" en el <a href="/simulador" target="_blank">simulador</a>.</p>
+      </div>`;
+  }
+
+  let ultimoJson = "";
+
+  async function cargar() {
+    const vivo = document.getElementById("en-vivo");
+    try {
+      const r = await fetch("/recepcion/api/conversaciones");
+      const datos = await r.json();
+      vivo.classList.remove("error");
+      document.getElementById("texto-vivo").textContent = "En vivo";
+      const json = JSON.stringify(datos);
+      if (json === ultimoJson) {
+        return; // sin cambios: no redibujamos (así no parpadea)
+      }
+      ultimoJson = json;
+      const c = datos.conversaciones;
+      document.getElementById("total").textContent = c.length;
+      document.getElementById("urgencias").textContent = c.filter((x) => x.tipo === "urgencia").length;
+      document.getElementById("humanos").textContent = c.filter((x) => x.tipo === "humano").length;
+      lista.innerHTML = c.length ? c.map(tarjeta).join("") : vacio();
+      lista.querySelectorAll(".chat").forEach((el) => (el.scrollTop = el.scrollHeight));
+    } catch (e) {
+      vivo.classList.add("error");
+      document.getElementById("texto-vivo").textContent = "Sin conexión";
+    }
+  }
+
+  function mostrarToast(texto) {
+    const t = document.getElementById("toast");
+    t.textContent = texto;
+    t.classList.add("visible");
+    setTimeout(() => t.classList.remove("visible"), 2500);
+  }
+
+  lista.addEventListener("click", async (e) => {
+    const boton = e.target.closest("[data-devolver]");
+    if (!boton) return;
+    boton.disabled = true;
+    const r = await fetch("/recepcion/api/devolver", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario_id: boton.dataset.devolver }),
+    });
+    mostrarToast(r.ok ? "✓ Conversación devuelta al asistente" : "No se pudo devolver la conversación");
+    ultimoJson = "";
+    cargar();
+  });
+
+  cargar();
+  setInterval(cargar, 4000); // actualiza cada 4 segundos
+</script>
+</body>
+</html>
