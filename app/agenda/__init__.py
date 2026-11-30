@@ -9,7 +9,9 @@ from app.agenda.interfaz import AdaptadorAgenda, Cita, ErrorAgenda, Evento
 from app.config import RAIZ, Config
 
 
-def crear_agenda(config: Config, zona_horaria: str = "America/La_Paz") -> AdaptadorAgenda:
+def crear_agenda(
+    config: Config, zona_horaria: str = "America/La_Paz", calendario_id: str | None = None
+) -> AdaptadorAgenda:
     if config.agenda_tipo == "memoria":
         from app.agenda.memoria import AgendaEnMemoria
 
@@ -19,7 +21,7 @@ def crear_agenda(config: Config, zona_horaria: str = "America/La_Paz") -> Adapta
 
         return AgendaGoogleCalendar(
             ruta_credenciales=str(RAIZ / config.google_credenciales),
-            calendario_id=config.google_calendar_id,
+            calendario_id=calendario_id or config.google_calendar_id,
             zona_horaria=zona_horaria,
         )
     raise ErrorAgenda(f"AGENDA_TIPO='{config.agenda_tipo}' no es válido. Usa 'memoria' o 'google'.")

@@ -7,6 +7,7 @@ Aquí leemos dos tipos de configuración:
 """
 
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -47,6 +48,13 @@ class Config:
         # Cuántos mensajes recordamos por usuario (usuario + asistente).
         self.max_mensajes_historial = int(os.getenv("MAX_MENSAJES_HISTORIAL", "20"))
 
+        # WhatsApp Cloud API (Meta).
+        self.whatsapp_token = os.getenv("WHATSAPP_TOKEN", "")
+        self.whatsapp_phone_number_id = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
+        self.whatsapp_verify_token = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
+        self.whatsapp_app_secret = os.getenv("WHATSAPP_APP_SECRET", "")
+        self.whatsapp_api_version = os.getenv("WHATSAPP_API_VERSION", "v27.0")
+
 
 @lru_cache
 def obtener_config() -> Config:
@@ -64,10 +72,26 @@ def cargar_clinica(id_clinica: str) -> dict:
     ruta = CARPETA_CLINICAS / f"{id_clinica}.yaml"
     if not ruta.exists():
         raise FileNotFoundError(f"No existe la configuración de la clínica: {ruta}")
-    with open(ruta, encoding="utf-8") as archivo:
-        return yaml.safe_load(archivo)
+    texto = ruta.read_text(encoding="utf-8")
+    # Permite escribir ${VARIABLE} en el YAML para tomar el valor del .env
+    # (por ejemplo, el phone_number_id de WhatsApp, que no conviene dejar fijo en el código).
+    texto = re.sub(r"\$\{(\w+)\}", lambda m: os.getenv(m.group(1), ""), texto)
+    return yaml.safe_load(texto)
 
 
 def listar_clinicas() -> list[str]:
     """Devuelve los ids de todas las clínicas configuradas."""
     return sorted(ruta.stem for ruta in CARPETA_CLINICAS.glob("*.yaml"))
+
+
+def buscar_clinica_por_numero(phone_number_id: str) -> str | None:
+    """
+    Multiclínica: cada número de WhatsApp de Meta tiene un "phone_number_id".
+    Buscamos qué clínica lo tiene configurado en su YAML (whatsapp_phone_number_id).
+    """
+    if not phone_number_id:
+        return None
+    for id_clinica in listar_clinicas():
+        if str(cargar_clinica(id_clinica).get("whatsapp_phone_number_id", "")) == str(phone_number_id):
+            return id_clinica
+    return None

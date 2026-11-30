@@ -11,6 +11,10 @@ telefono_recepcion: "+591 3 000 0000"
 whatsapp: "+591 70000000"
 moneda: Bs
 
+# Número de WhatsApp de Meta que atiende esta clínica (multiclínica).
+# ${WHATSAPP_PHONE_NUMBER_ID} se reemplaza por el valor del archivo .env.
+whatsapp_phone_number_id: "${WHATSAPP_PHONE_NUMBER_ID}"
+
 # Cómo trata el asistente a los pacientes: "usted" (formal) o "tu" (cercano).
 trato: usted
 

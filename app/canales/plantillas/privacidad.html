@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad · {{NOMBRE_CLINICA}}</title>
+<style>
+  :root { --verde: #0f8f6f; --texto: #15211c; --suave: #5b6a64; --borde: #e3e8e6; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f3f5f4; color: var(--texto); line-height: 1.65;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+  .hoja {
+    max-width: 760px; margin: 40px auto; background: #fff; border: 1px solid var(--borde);
+    border-radius: 16px; padding: 44px 48px;
+  }
+  .marca { display: flex; align-items: center; gap: 10px; color: var(--verde); font-weight: 600; font-size: 14px; }
+  .marca span { width: 10px; height: 10px; border-radius: 50%; background: var(--verde); }
+  h1 { font-size: 28px; letter-spacing: -.02em; margin: 14px 0 4px; }
+  .fecha { color: var(--suave); font-size: 14px; margin: 0 0 28px; }
+  h2 { font-size: 17px; margin: 30px 0 8px; }
+  p, li { color: #2c3934; font-size: 15.5px; }
+  ul { padding-left: 22px; }
+  .aviso {
+    background: #fff7d6; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #5c4a00;
+  }
+  @media (max-width: 640px) { .hoja { margin: 0; border-radius: 0; padding: 28px 22px; border: 0; } }
+</style>
+</head>
+<body>
+<main class="hoja">
+  <div class="marca"><span></span>{{NOMBRE_CLINICA}}</div>
+  <h1>Política de privacidad</h1>
+  <p class="fecha">Última actualización: {{ACTUALIZADA}}</p>
+
+  <p class="aviso">Este es un servicio de demostración. La clínica y sus datos son ficticios.</p>
+
+  <p>Esta política explica cómo el asistente virtual de WhatsApp de <strong>{{NOMBRE_CLINICA}}</strong>
+  ({{CIUDAD}}) trata los datos de las personas que le escriben.</p>
+
+  <h2>1. Qué datos recogemos</h2>
+  <ul>
+    <li>Su número de teléfono y el nombre de su perfil de WhatsApp.</li>
+    <li>Los mensajes que nos envía por WhatsApp.</li>
+    <li>Los datos que nos da para agendar una cita: nombre, servicio, fecha y hora.</li>
+  </ul>
+  <p>No solicitamos datos de pago ni historiales clínicos por este medio.</p>
+
+  <h2>2. Para qué los usamos</h2>
+  <ul>
+    <li>Responder sus consultas sobre la clínica (horarios, precios, ubicación).</li>
+    <li>Agendar, reprogramar o cancelar sus citas.</li>
+    <li>Enviarle recordatorios de sus citas.</li>
+    <li>Pasar su conversación a una persona de recepción cuando lo pide o cuando hay una urgencia.</li>
+  </ul>
+
+  <h2>3. Con quién los compartimos</h2>
+  <p>Para prestar el servicio usamos proveedores que tratan los datos por cuenta de la clínica:</p>
+  <ul>
+    <li><strong>Meta (WhatsApp Business Platform)</strong>, para recibir y enviar los mensajes.</li>
+    <li><strong>Un proveedor de inteligencia artificial</strong> (Google Gemini o Anthropic Claude), que procesa el
+      texto de los mensajes para generar las respuestas.</li>
+    <li><strong>Google Calendar</strong>, donde se guardan las citas.</li>
+  </ul>
+  <p>No vendemos ni cedemos sus datos a terceros con fines publicitarios.</p>
+
+  <h2>4. Cuánto tiempo los guardamos</h2>
+  <p>Las conversaciones se conservan solo el tiempo necesario para atenderle. Los datos de las citas se guardan
+  mientras sean necesarios para la gestión de la clínica o lo exija la ley.</p>
+
+  <h2>5. Sus derechos</h2>
+  <p>Puede pedir en cualquier momento acceder a sus datos, corregirlos o eliminarlos, y dejar de recibir mensajes.
+  Para eso, escriba "quiero hablar con una persona" en el chat o comuníquese con la clínica.</p>
+
+  <h2>6. Seguridad</h2>
+  <p>Aplicamos medidas razonables para proteger sus datos. Las claves de acceso a los servicios se guardan de forma
+  segura y no se comparten.</p>
+
+  <h2>7. Contacto</h2>
+  <p>{{NOMBRE_CLINICA}} · {{DIRECCION}} · Teléfono: {{TELEFONO}}</p>
+</main>
+</body>
+</html>

@@ -57,7 +57,10 @@ derivar_a_recepcion.
 4. Reglas de urgencia, derivación y límite de vueltas. ✅
    (app/agente/reglas.py: urgencias y pedido de persona sin IA, confirmación antes de agendar
    comprobada en código; conversación derivada = agente calla tras un aviso; panel en /recepcion)
-5. Conexión a WhatsApp Cloud API (número de prueba + túnel de Cloudflare + webhook).
+5. Conexión a WhatsApp Cloud API (número de prueba + túnel de Cloudflare + webhook). ✅ código
+   (app/canales/whatsapp.py: /webhook/whatsapp con firma, repetidos y segundo plano;
+   multiclínica por whatsapp_phone_number_id en el YAML; app/agente/fabrica.py = un agente
+   por clínica compartido con simulador y /recepcion; /privacidad; iniciar_tunel.bat)
 6. Recordatorios automáticos.
 7. Pruebas, README y preparación para el portafolio.
 
@@ -73,7 +76,8 @@ derivar_a_recepcion.
 
 ## Comandos útiles
 Atajo: doble clic en `iniciar.bat` (raíz del proyecto) activa el `.venv`, arranca el servidor
-y abre el simulador en el navegador.
+y abre el simulador en el navegador. `iniciar_tunel.bat` abre el túnel de Cloudflare al puerto 8000
+(la URL trycloudflare cambia cada vez: hay que actualizarla en el webhook de Meta).
 
 ```powershell
 .\.venv\Scripts\Activate.ps1          # activar el entorno virtual

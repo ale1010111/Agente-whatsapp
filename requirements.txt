@@ -17,6 +17,8 @@ google-api-python-client>=2.100
 google-auth>=2.30
 tzdata>=2024.1
 
+# Llamadas HTTP a la Graph API de WhatsApp (y cliente de pruebas de FastAPI)
+httpx>=0.27
+
 # Pruebas
 pytest>=8.0
-httpx>=0.27  # lo usa el cliente de pruebas de FastAPI

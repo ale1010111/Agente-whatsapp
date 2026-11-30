@@ -9,7 +9,6 @@ Rutas:
 """
 
 import json
-from functools import lru_cache
 from html import escape
 from pathlib import Path
 
@@ -17,30 +16,23 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from app.agenda import crear_agenda
 from app.agente.ciclo import Agente
-from app.agente.historial import HistorialEnMemoria
+from app.agente.fabrica import obtener_agente_de
 from app.agente.prompts import saludo_inicial
 from app.config import cargar_clinica, obtener_config
-from app.ia.proveedor import crear_proveedor
 
 router = APIRouter(prefix="/simulador", tags=["simulador"])
 
 PLANTILLA = Path(__file__).parent / "plantillas" / "simulador.html"
 
 
-@lru_cache
 def obtener_agente() -> Agente:
     """
-    Crea el agente una sola vez (lru_cache) y lo reutiliza en cada mensaje.
+    El agente de la clínica por defecto (el mismo que usa WhatsApp para esa clínica).
 
     Las pruebas reemplazan esta función por un agente con un proveedor de IA falso.
     """
-    config = obtener_config()
-    clinica = cargar_clinica(config.clinica_por_defecto)
-    historial = HistorialEnMemoria(max_mensajes=config.max_mensajes_historial)
-    agenda = crear_agenda(config, clinica.get("zona_horaria", "America/La_Paz"))
-    return Agente(crear_proveedor(config), clinica, historial, agenda)
+    return obtener_agente_de(obtener_config().clinica_por_defecto)
 
 
 # Modelos de datos: FastAPI valida automáticamente lo que llega del navegador.
