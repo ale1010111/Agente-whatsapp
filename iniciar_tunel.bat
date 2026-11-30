@@ -24,5 +24,7 @@ pause
 exit /b 1
 
 :abrir
-"%CLOUDFLARED%" tunnel --url http://localhost:8000
+rem --protocol http2: usa TCP (puerto 443) en vez de QUIC/UDP, que algunas redes bloquean o cortan.
+rem --edge-ip-version 4: usa IPv4, para evitar errores de "red no accesible" con IPv6.
+"%CLOUDFLARED%" tunnel --protocol http2 --edge-ip-version 4 --url http://localhost:8000
 pause
