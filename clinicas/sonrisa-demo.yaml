@@ -84,7 +84,7 @@ palabras_urgencia:
   - sangrado abundante
   - sangrando mucho
   - mucha sangre
-  - sangrado
+  # ("sangrado" sola no: "sangrado de encías al cepillarme" no es urgencia)
   # Dolor muy fuerte
   - dolor muy fuerte
   - dolor fuerte

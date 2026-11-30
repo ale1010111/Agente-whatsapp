@@ -21,7 +21,8 @@ import unicodedata
 URGENCIAS_BASE = [
     # Sangrado que no para
     "no para de sangrar", "no deja de sangrar", "sangra mucho", "sangrado abundante",
-    "sangrando mucho", "mucha sangre", "sangrado",
+    "sangrando mucho", "mucha sangre",
+    # Nota: "sangrado" sola NO está: "sangrado de encías al cepillarme" no es una urgencia.
     # Dolor muy fuerte
     "dolor muy fuerte", "dolor fuerte", "dolor insoportable", "dolor terrible",
     "me duele muchisimo", "me muero de dolor", "no aguanto el dolor", "no soporto el dolor",
@@ -40,10 +41,11 @@ URGENCIAS_BASE = [
 
 PEDIDO_HUMANO_BASE = [
     "hablar con alguien", "hablar con una persona", "hablar con un humano",
-    "una persona", "persona real", "humano", "recepcionista", "hablar con recepcion",
+    "con una persona", "persona real", "humano", "recepcionista", "hablar con recepcion",
     "operador", "operadora", "asesor", "atencion humana", "alguien real",
     "quiero hablar con", "comunicarme con", "pasame con", "paseme con",
-    # Nota: "recepcion" sola NO está, para no derivar preguntas como "¿a qué hora abre recepción?".
+    # Nota: "recepcion" sola y "una persona" sola NO están, para no derivar preguntas como
+    # "¿a qué hora abre recepción?" o "¿cuánto cuesta la limpieza para una persona?".
 ]
 
 # Respuestas que cuentan como "sí, confirmo".

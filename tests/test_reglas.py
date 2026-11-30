@@ -47,6 +47,16 @@ def test_recepcion_sola_no_es_pedido_de_persona(clinica):
     assert reglas.detectar_pedido_humano("¿A qué hora abre recepción?", clinica) is None
 
 
+def test_una_persona_sola_no_deriva(clinica):
+    assert reglas.detectar_pedido_humano("¿Cuánto cuesta la limpieza para una persona?", clinica) is None
+
+
+def test_sangrado_de_encias_no_es_urgencia(clinica):
+    texto = "Tengo sangrado de encías al cepillarme"
+    assert reglas.detectar_urgencia(texto, clinica) is None  # con la lista del YAML
+    assert reglas.detectar_urgencia(texto, {}) is None  # con la lista base
+
+
 def test_la_lista_de_urgencias_sale_del_yaml_si_existe(clinica):
     propia = {**clinica, "palabras_urgencia": ["muela del juicio"]}
     assert reglas.detectar_urgencia("me duele la muela del juicio", propia) == "muela del juicio"
